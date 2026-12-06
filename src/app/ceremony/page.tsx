@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { playSnap } from "../components/prize-card/peelSound";
-import { frames, slides, Stage } from "./deck";
+import { frames, Stage } from "./deck";
 import { CHANNEL, type DeckMessage } from "./channel";
 
 /**
@@ -37,11 +36,8 @@ export default function Ceremony() {
   const go = useCallback((from: number, to: number) => {
     const next = Math.max(0, Math.min(frames.length - 1, to));
     if (next === from) return;
-    const { s, step } = frames[next];
-    // Peel a sealed packet with the site's own sticker sound
-    if (next === from + 1 && slides[s].peels?.includes(step)) playSnap(0.9);
     setFrame(next);
-    window.history.replaceState(null, "", `#${s + 1}`);
+    window.history.replaceState(null, "", `#${frames[next].s + 1}`);
   }, []);
 
   // Keep the presenter window in step, and let it drive.
