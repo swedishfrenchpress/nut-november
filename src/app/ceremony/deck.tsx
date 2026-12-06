@@ -133,13 +133,21 @@ function buildSlides(): Slide[] {
       notes: "Four more the judges couldn't leave out, one slide each.",
       render: () => <MentionsSlide />,
     },
-    ...honorableMentions.map((m, i) => ({
-      band: `Honorable mention, ${i + 1} of ${honorableMentions.length}`,
-      footer: `Honorable mention ${i + 1} of ${honorableMentions.length}`,
-      stepLabels: [m.project.name],
-      notes: `${m.project.name}: ${m.why} Paste ${m.project.site} in the chat.`,
-      render: () => <MentionSlide project={m.project} why={m.why} />,
-    })),
+    ...honorableMentions.flatMap((m, i): Slide[] => [
+      {
+        band: `Honorable mention ${i + 1} of ${honorableMentions.length}`,
+        stepLabels: [`Honorable mention #${i + 1}`],
+        notes: `A breather before the next one. Next up: ${m.project.name}.`,
+        render: () => <MentionBreak number={i + 1} />,
+      },
+      {
+        band: `Honorable mention ${i + 1} of ${honorableMentions.length}`,
+        footer: `Honorable mention ${i + 1} of ${honorableMentions.length}`,
+        stepLabels: [m.project.name],
+        notes: `${m.project.name}: ${m.why} Paste ${m.project.site} in the chat.`,
+        render: () => <MentionSlide project={m.project} why={m.why} />,
+      },
+    ]),
     ...prizeSlides,
     {
       band: "The winners",
@@ -246,6 +254,21 @@ function MentionsSlide() {
     <>
       <Heading>Honorable mentions</Heading>
       <p className={`mt-[2.4cqw] text-bark/85 ${type.body}`}>Four more we couldn&apos;t leave out.</p>
+    </>
+  );
+}
+
+/** The pause before each mention, so the room can tell where it is. */
+function MentionBreak({ number }: { number: number }) {
+  return (
+    <>
+      <Heading>Honorable mention</Heading>
+      <p className="mt-[1.6cqw] text-pumpkin" style={{ ...sauce, fontSize: `${DISPLAY_XL * 1.6}cqw` }}>
+        #{number}
+      </p>
+      <p className={`mt-[2.4cqw] text-bark/85 ${type.body}`}>
+        {number} of {honorableMentions.length}
+      </p>
     </>
   );
 }
