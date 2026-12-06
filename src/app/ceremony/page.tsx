@@ -332,7 +332,7 @@ function SponsorsSlide({ step }: { step: number }) {
         ))}
       </ul>
       <p className="animate-slide-up-delay mt-[2.4cqw] text-[1.8cqw] text-bark/85">
-        And every donor who zapped the pool bigger. Now, where were we?
+        And every donor who zapped the pool bigger.
       </p>
     </>
   );
