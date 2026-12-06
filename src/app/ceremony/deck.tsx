@@ -272,8 +272,8 @@ function ProjectSlide({
         <figcaption className={`mt-[1.4cqw] whitespace-nowrap pr-[4cqw] text-right text-bark/70 ${type.body}`}>{project.site}</figcaption>
       </figure>
       <div className="ceremony-enter mr-auto flex w-[38cqw] flex-col text-left">
-        <p className="text-balance" style={{ ...displayL, color: prize ? "var(--pumpkin)" : undefined }}>
-          <Breakable name={project.name} />
+        <p className="text-balance" style={{ ...displayL, fontSize: `${fitName(project.name)}cqw`, color: prize ? "var(--pumpkin)" : undefined }}>
+          {project.name}
         </p>
         {prize && <p className={`mt-[1.8cqw] ${type.title}`}>{prize.title}</p>}
         <p className={`mt-[1.4cqw] text-pretty ${type.body}`}>{project.tagline}</p>
@@ -289,17 +289,14 @@ function ProjectSlide({
   );
 }
 
-/** Lets a name like NutCheck.org break before the dot instead of overflowing. */
-function Breakable({ name }: { name: string }) {
-  const dot = name.lastIndexOf(".");
-  if (dot <= 0) return <>{name}</>;
-  return (
-    <>
-      {name.slice(0, dot)}
-      <wbr />
-      {name.slice(dot)}
-    </>
-  );
+/**
+ * Display L, unless the name's longest word wouldn't fit the 38cqw column on
+ * one line (NutCheck.org): then just small enough that it does. Sauce TM
+ * averages about 0.4em a character.
+ */
+function fitName(name: string) {
+  const longest = Math.max(...name.split(" ").map((w) => w.length));
+  return Math.min(DISPLAY_L, 37 / (longest * 0.4));
 }
 
 /** The Golden Nut's own beat: the winner fills the stage in gold foil. */
