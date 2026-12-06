@@ -8,6 +8,29 @@ nextjs-portal {
   display: none !important;
 }
 
+/* Text face: Whyte Inktrap, read from the presenter's installed fonts.
+   The files stay out of this public repo (redistributing them would break
+   the licence); anywhere they aren't installed, Archivo takes over. */
+@font-face {
+  font-family: "Ceremony Text";
+  src: local("WhyteInktrap-Medium"), local("Whyte Inktrap Medium");
+  font-weight: 500;
+}
+@font-face {
+  font-family: "Ceremony Text";
+  src: local("WhyteInktrap-Bold"), local("Whyte Inktrap Bold");
+  font-weight: 700;
+}
+@font-face {
+  font-family: "Ceremony Text";
+  src: local("WhyteInktrap-Heavy"), local("Whyte Inktrap Heavy");
+  font-weight: 800;
+}
+
+.ceremony-text {
+  font-family: "Ceremony Text", var(--font-archivo), system-ui, sans-serif;
+}
+
 /* Slide entrance: a short rise and fade with a strong ease-out. No blur:
    blurring the foil words breaks the blend layers inside them, and blur
    turns to mush over a screen share. One entrance per slide, staggered

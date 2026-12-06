@@ -17,21 +17,21 @@ import "./ceremony.css";
  *   XL  14cqw  the wordmark, the foil prize words, the finale, "But first"
  *   L    9cqw  slide headings, winner and presenter names
  *
- * Archivo carries everything else:
- *   label   1.6cqw  bold, condensed, caps: cues and the footer
+ * Whyte Inktrap (.ceremony-text, Archivo as the fallback) carries the rest:
+ *   label   1.6cqw  bold, caps: cues and the footer
  *   body    2.2cqw  medium: taglines, blurbs, captions
  *   title   3cqw    bold: prize titles, list items, project names
- *   figure  3.4cqw  extra bold, expanded: sat amounts
+ *   figure  3.4cqw  heavy: sat amounts
  */
 const DISPLAY_XL = 14;
 const DISPLAY_L = 9;
 const sauce: CSSProperties = { fontFamily: "var(--font-sauce-tm)", letterSpacing: "0.03em", lineHeight: 0.92 };
 const displayL: CSSProperties = { ...sauce, fontSize: `${DISPLAY_L}cqw` };
 const type = {
-  label: "text-[1.6cqw] font-bold font-stretch-condensed uppercase tracking-[0.06em] leading-none",
+  label: "text-[1.6cqw] font-bold uppercase tracking-[0.08em] leading-none",
   body: "text-[2.2cqw] font-medium leading-snug",
   title: "text-[3cqw] font-bold leading-tight",
-  figure: "text-[3.4cqw] font-extrabold font-stretch-expanded leading-none tabular-nums",
+  figure: "text-[3.4cqw] font-extrabold leading-none",
 };
 
 export type Slide = {
@@ -142,14 +142,14 @@ export function Stage({ frame }: { frame: number }) {
   const { s, step } = frames[frame];
   const slide = slides[s];
   return (
-    <div className="relative flex aspect-video w-full flex-col overflow-hidden bg-cream-deep text-bark" style={{ containerType: "inline-size" }}>
+    <div className="ceremony-text relative flex aspect-video w-full flex-col overflow-hidden bg-cream-deep text-bark" style={{ containerType: "inline-size" }}>
       {/* key replays the entrance once per slide, not per reveal step */}
       <section key={s} aria-live="polite" className="relative isolate flex min-h-0 flex-1 flex-col items-center justify-center px-[6cqw] pt-[2.4cqw] text-center">
         {slide.render(step)}
       </section>
       <div className={`flex items-center justify-between px-[4cqw] pb-[2cqw] text-bark/70 ${type.label}`}>
         <p>{slide.band}</p>
-        <p className="tabular-nums">
+        <p>
           {s + 1} / {slides.length}
         </p>
       </div>
@@ -394,7 +394,7 @@ function RecapSlide() {
             <li key={w.prize} className="grid grid-cols-[1fr_auto_11cqw] items-baseline gap-[3cqw] border-t-[0.3cqw] border-bark py-[0.9cqw] last:border-b-[0.3cqw]">
               <span className={`text-bark/85 ${type.body}`}>{p.title}</span>
               <span className={type.title}>{w.project.name}</span>
-              <span className={`text-right tabular-nums text-pumpkin ${type.body}`}>{sats(w.sats)}</span>
+              <span className={`text-right text-pumpkin ${type.body}`}>{sats(w.sats)}</span>
             </li>
           );
         })}
