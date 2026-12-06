@@ -117,7 +117,7 @@ export default function Ceremony() {
   return (
     <main
       id="main"
-      className="hero-autumn fixed inset-0 flex select-none items-center justify-center overflow-hidden"
+      className="fixed inset-0 flex select-none items-center justify-center overflow-hidden bg-cream-deep"
       style={{ cursor: idle ? "none" : undefined }}
     >
       <h1 className="sr-only">Nut November award ceremony</h1>
