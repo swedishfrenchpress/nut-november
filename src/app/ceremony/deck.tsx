@@ -235,7 +235,7 @@ function PrizeSlide({ prize, drumroll = false }: { prize: PrizeCardData; drumrol
           </div>
         </div>
         <div className={`ceremony-enter-3 ${drumroll ? "ceremony-shudder" : ""}`}>
-          <div className="flex aspect-[16/10] flex-col items-center justify-center gap-[1cqw] border-[0.25cqw] border-bark/40 bg-cream">
+          <div className="flex aspect-[16/10] flex-col items-center justify-center gap-[1cqw] bg-cream">
             <span className="text-[7cqw] leading-none" aria-hidden>
               {prize.reveal}
             </span>
@@ -266,7 +266,7 @@ function ProjectSlide({
   return (
     <>
       <figure className="ceremony-picture absolute right-0 top-1/2 w-[52cqw] -translate-y-1/2">
-        <div className="relative aspect-[16/10] overflow-hidden border-y-[0.25cqw] border-l-[0.25cqw] border-bark bg-white shadow-[0_1cqw_2.4cqw_-1cqw_rgba(67,32,12,0.4)]">
+        <div className="relative aspect-[16/10] overflow-hidden bg-white">
           <Picture project={project} />
         </div>
         <figcaption className={`mt-[1.4cqw] whitespace-nowrap pr-[4cqw] text-right text-bark/70 ${type.body}`}>{project.site}</figcaption>
@@ -363,7 +363,7 @@ function SponsorsSlide({ step }: { step: number }) {
       <ul className="mt-[3cqw] grid w-full max-w-[82cqw] grid-cols-2 gap-[4cqw] text-left">
         {sponsors.map((sp, i) => (
           <li key={sp.name} className={i ? "ceremony-enter-3" : "ceremony-enter-2"}>
-            <div className="flex h-[16cqw] items-center justify-center border-[0.25cqw] border-bark bg-white p-[1.6cqw]">
+            <div className="flex h-[16cqw] items-center justify-center bg-white p-[1.6cqw]">
               <Image src={sp.logo} alt={sp.name} width={sp.width} height={sp.height} className="w-auto object-contain" style={{ height: sp.logoHeight }} />
             </div>
             <p className="mt-[1.6cqw] flex items-baseline gap-[0.8cqw]">
@@ -572,7 +572,7 @@ function FoilWord({
 function Sticker() {
   const ringId = useId();
   return (
-    <div className="ceremony-enter-3 absolute right-[3cqw] top-[3cqw] w-[12cqw] rotate-6 rounded-full border-[0.3cqw] border-cream bg-bark p-[0.3cqw] shadow-[0_0.6cqw_1.6cqw_-0.6cqw_rgba(67,32,12,0.45)]">
+    <div className="ceremony-enter-3 absolute right-[3cqw] top-[3cqw] w-[12cqw] rotate-6 rounded-full border-[0.3cqw] border-cream bg-bark p-[0.3cqw]">
       <div className="relative aspect-square">
         <span className="absolute inset-0 flex items-center justify-center text-[3cqw]">🌰</span>
         <svg viewBox="0 0 200 200" className="rotate-circle absolute inset-0 h-full w-full">
