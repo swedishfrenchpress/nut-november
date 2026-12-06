@@ -19,10 +19,11 @@ export const honorableMentions: { project: string; note?: string }[] = [
   { project: "Hardware One Lab", note: "Hardware-backed Cashu P2PK signing" },
 ];
 
-/** Builders showing their projects on the call, in speaking order. */
-export const presenters: { project: string; note: string }[] = [
-  { project: "Hardware One Lab", note: "Honorable mention" },
-  { project: "Cashu Blind Cosigner", note: "Hardest Nut to Crack" },
-  { project: "Beepos", note: "The Golden Nut" },
-  { project: "NutCheck", note: "Honorable mention" },
+/** Builders showing their projects on the call, in speaking order. The demos
+ *  open the call, before any award, so never print a result here. */
+export const presenters: { project: string; note?: string }[] = [
+  { project: "Hardware One Lab", note: "Hardware-backed Cashu P2PK signing" },
+  { project: "Cashu Blind Cosigner" },
+  { project: "Beepos" },
+  { project: "NutCheck" },
 ];

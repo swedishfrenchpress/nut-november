@@ -22,7 +22,7 @@ const label = "font-bold font-stretch-condensed uppercase tracking-[0.06em]";
 type Slide = {
   /** Printed on the packet's foot band. */
   band: string;
-  /** How many key presses the slide takes; step 1 is a reveal. */
+  /** How many key presses the slide takes; each step after 0 reveals more. */
   steps?: number;
   render: (step: number) => ReactNode;
 };
@@ -41,14 +41,18 @@ function buildSlides(): Slide[] {
   return [
     { band: "Award ceremony", render: () => <TitleSlide /> },
     { band: "Tonight", render: () => <AgendaSlide /> },
-    { band: "Honorable mentions", render: () => <MentionsSlide /> },
-    ...prizeSlides,
-    { band: "The winners", render: () => <RecapSlide /> },
     { band: "Show and tell", render: () => <ShowAndTellSlide /> },
     ...presenters.map((p, i) => ({
       band: `Show and tell, ${i + 1} of ${presenters.length}`,
       render: () => <PresenterSlide index={i} />,
     })),
+    {
+      band: "Honorable mentions",
+      steps: honorableMentions.length + 1,
+      render: (step) => <MentionsSlide shown={step} />,
+    },
+    ...prizeSlides,
+    { band: "The winners", render: () => <RecapSlide /> },
     { band: "Thank you", render: () => <ClosingSlide /> },
   ];
 }
@@ -164,9 +168,9 @@ function TitleSlide() {
 
 function AgendaSlide() {
   const items = [
+    ["Show and tell", `${presenters.length} builders demo what they made`],
     ["Honorable mentions", `${honorableMentions.length} projects we loved`],
     ["The winners", `${winners.length} prizes, from Freshly Minted to the Golden Nut`],
-    ["Show and tell", `${presenters.length} builders demo what they made`],
   ];
   return (
     <>
@@ -184,21 +188,29 @@ function AgendaSlide() {
   );
 }
 
-function MentionsSlide() {
+/** Opens on empty slots; each key press fills the next one in. */
+function MentionsSlide({ shown }: { shown: number }) {
+  const slot = "min-h-[9cqw] px-[2cqw] py-[1.8cqw] text-left";
   return (
     <>
       <Heading>Honorable mentions</Heading>
       <ul className="mt-[3.4cqw] grid w-full max-w-[72cqw] grid-cols-2 gap-[1.8cqw]">
-        {honorableMentions.map((m, i) => (
-          <li
-            key={m.project}
-            className="animate-slide-up border-[0.3cqw] border-bark bg-cream px-[2cqw] py-[1.8cqw] text-left"
-            style={{ animationDelay: `${0.15 + i * 0.12}s` }}
-          >
-            <p className="text-[3cqw] font-bold leading-tight">{m.project}</p>
-            {m.note && <p className="mt-[0.4cqw] text-[1.6cqw] text-bark/85">{m.note}</p>}
-          </li>
-        ))}
+        {honorableMentions.map((m, i) =>
+          i < shown ? (
+            <li key={`${m.project}-shown`} className={`animate-slide-up border-[0.3cqw] border-bark bg-cream ${slot}`}>
+              <p className="text-[3cqw] font-bold leading-tight">{m.project}</p>
+              {m.note && <p className="mt-[0.4cqw] text-[1.6cqw] text-bark/85">{m.note}</p>}
+            </li>
+          ) : (
+            <li
+              key={`${m.project}-hidden`}
+              aria-hidden
+              className={`flex items-center border-[0.3cqw] border-dashed border-bark/35 ${slot}`}
+            >
+              <span className="text-[3cqw] font-extrabold font-stretch-expanded text-bark/25 tabular-nums">{i + 1}</span>
+            </li>
+          )
+        )}
       </ul>
     </>
   );
@@ -281,8 +293,8 @@ function PresenterSlide({ index }: { index: number }) {
       <p className="animate-slide-up mt-[1cqw] max-w-[80cqw] text-[8.4cqw] leading-[0.95] text-bark text-balance" style={display}>
         {p.project}
       </p>
-      <p className="mt-[2cqw] inline-block bg-bark px-[1.6cqw] py-[0.6cqw] text-[2cqw] font-bold text-cream-deep">{p.note}</p>
-      {next && <p className="absolute bottom-[2cqw] right-[3cqw] text-[1.6cqw] text-bark/80">Up next: {next.project}</p>}
+      {p.note && <p className="mt-[2cqw] text-[2.4cqw] font-medium text-bark/85">{p.note}</p>}
+      <p className="absolute bottom-[2cqw] right-[3cqw] text-[1.6cqw] text-bark/80">Up next: {next ? next.project : "Honorable mentions"}</p>
     </>
   );
 }
