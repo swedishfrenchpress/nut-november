@@ -40,19 +40,35 @@ export default function Ceremony() {
     window.history.replaceState(null, "", `#${frames[next].s + 1}`);
   }, []);
 
-  // Keep the presenter window in step, and let it drive.
+  // Keep the presenter window in step, and let it drive. Only one stage
+  // answers: the one opened or used last, so a rehearsal tab left open
+  // elsewhere goes quiet instead of following along.
+  const stageId = useRef("");
+  const active = useRef(true);
+  const claim = useCallback(() => {
+    active.current = true;
+    channel.current?.postMessage({ type: "claim", id: stageId.current } satisfies DeckMessage);
+  }, []);
+
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
+    stageId.current = crypto.randomUUID();
     const ch = new BroadcastChannel(CHANNEL);
     channel.current = ch;
+    claim();
     return () => ch.close();
-  }, []);
+  }, [claim]);
 
   useEffect(() => {
     const ch = channel.current;
     if (!ch) return;
-    ch.postMessage({ type: "frame", frame, blank } satisfies DeckMessage);
+    if (active.current) ch.postMessage({ type: "frame", frame, blank } satisfies DeckMessage);
     ch.onmessage = (e: MessageEvent<DeckMessage>) => {
+      if (e.data.type === "claim") {
+        if (e.data.id !== stageId.current) active.current = false;
+        return;
+      }
+      if (!active.current) return;
       if (e.data.type === "hello") ch.postMessage({ type: "frame", frame, blank } satisfies DeckMessage);
       if (e.data.type === "go") {
         setBlank(false);
@@ -65,6 +81,8 @@ export default function Ceremony() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Driving this window by hand makes it the one the presenter follows
+      if (!active.current) claim();
       const key = e.key;
       if (key === "b" || key === "B" || key === ".") {
         setBlank((b) => !b);
@@ -93,7 +111,7 @@ export default function Ceremony() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [frame, blank, go]);
+  }, [frame, blank, go, claim]);
 
   // Hide the pointer once it has been still for two seconds.
   useEffect(() => {

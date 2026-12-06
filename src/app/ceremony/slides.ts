@@ -2,6 +2,7 @@ import type { PrizeKey } from "../context/DonationsContext";
 
 /** Tuesday, December 8, 2026 at 16:00 UTC. */
 export const CEREMONY_LABEL = "Tuesday, December 8, 16:00 UTC";
+export const CEREMONY_STARTS_AT = Date.UTC(2026, 11, 8, 16);
 
 export interface Project {
   name: string;
@@ -90,11 +91,12 @@ export const winners: { prize: PrizeKey; project: Project; sats: number }[] = [
   { prize: "golden", project: projects.beepos, sats: 413_008 },
 ];
 
-export const honorableMentions: Project[] = [
-  projects.nutcheck,
-  projects.hashu,
-  projects.cashuCard,
-  projects.hardwareOneLab,
+/** Each mention says, in one line, why it caught the judges' eye. */
+export const honorableMentions: { project: Project; why: string }[] = [
+  { project: projects.nutcheck, why: "It graded 35 mints so you don't have to." },
+  { project: projects.hashu, why: "Hashrate you can hold as ecash. We didn't see that coming." },
+  { project: projects.cashuCard, why: "Ecash you can tap, even with no signal." },
+  { project: projects.hardwareOneLab, why: "Ecash that needs a button press on real hardware to spend." },
 ];
 
 /** Builders showing their projects on the call, in speaking order. The demos
