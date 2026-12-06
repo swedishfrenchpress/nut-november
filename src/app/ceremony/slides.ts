@@ -41,44 +41,53 @@ export const projects = {
   },
   blindCosigner: {
     name: "Cashu Blind Cosigner",
-    tagline: "A mint reserve guarded by a blind zero-knowledge co-signer",
+    tagline: "A mint whose reserve only moves when a co-signer that never sees the payment signs off",
     site: "github.com/mvuk/cashu-blind-cosigner",
     image: "/ceremony/blind-cosigner.jpg",
     fit: "contain",
   },
   nutcheck: {
     name: "NutCheck.org",
-    tagline: "Checks whether Cashu mints follow the rules",
+    tagline: "Tests every Cashu mint and grades whether it follows the rules",
     site: "nutcheck.org",
-    image: "/ceremony/nutcheck.jpg",
+    image: "/ceremony/nutcheck-hero.jpg",
   },
   hashu: {
     name: "Hashu",
-    tagline: "Chaumian vouchers for hashrate",
+    tagline: "Buy bitcoin mining hashrate as ecash, redeem it whenever you like",
     site: "mint.hashu.io",
-    image: "/ceremony/hashu.jpg",
+    image: "/ceremony/hashu-hero.jpg",
   },
   cashuCard: {
     name: "Cashu Card",
-    tagline: "Cashu, now on a card",
+    tagline: "Ecash on a tap-to-pay card that works offline",
     site: "cashucard.org",
     image: "/ceremony/cashucard.jpg",
   },
   hardwareOneLab: {
     name: "Hardware One Lab",
-    tagline: "Hardware-backed Cashu P2PK signing",
+    tagline: "Ecash locked to a hardware wallet, spent with a button press",
     site: "github.com/Codepocketdev/hardware-one-lab",
     image: "/ceremony/hardware-one-lab.jpg",
   },
 } satisfies Record<string, Project>;
 
+/**
+ * The final pool, frozen so the call never depends on a live API. OpenCash's
+ * 400,000 sats are split per prize (src/app/lib/donations.ts) and the 32
+ * community donations, 1,315,043 sats as of Dec 6, 2026, are shared evenly
+ * across the five: 263,008 each. Check api.nutnovember.org/donations before
+ * the call and update if anyone donated since.
+ */
+export const community = { donors: 32, sats: 1_315_043 };
+
 /** Who won what. Announced from the smallest packet up to the Golden Nut. */
-export const winners: { prize: PrizeKey; project: Project }[] = [
-  { prize: "fresh", project: projects.giveswipe },
-  { prize: "design", project: projects.bellota },
-  { prize: "nuttiest", project: projects.nutcade },
-  { prize: "hardest", project: projects.blindCosigner },
-  { prize: "golden", project: projects.beepos },
+export const winners: { prize: PrizeKey; project: Project; sats: number }[] = [
+  { prize: "fresh", project: projects.giveswipe, sats: 313_008 },
+  { prize: "design", project: projects.bellota, sats: 313_008 },
+  { prize: "nuttiest", project: projects.nutcade, sats: 313_008 },
+  { prize: "hardest", project: projects.blindCosigner, sats: 363_008 },
+  { prize: "golden", project: projects.beepos, sats: 413_008 },
 ];
 
 export const honorableMentions: Project[] = [
