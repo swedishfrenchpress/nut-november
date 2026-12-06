@@ -33,11 +33,20 @@ function prize(key: string): PrizeCardData {
 }
 
 function buildSlides(): Slide[] {
-  const prizeSlides: Slide[] = winners.map((w, i) => ({
-    band: `Prize ${i + 1} of ${winners.length}`,
-    steps: 2,
-    render: (step) => <PrizeSlide prize={prize(w.prize)} winner={w.project} revealed={step > 0} />,
-  }));
+  const prizeSlides: Slide[] = winners.flatMap((w, i): Slide[] => {
+    const band = `Prize ${i + 1} of ${winners.length}`;
+    const p = prize(w.prize);
+    // The troll: the Golden Nut stops on "And the winner is", cuts to the
+    // sponsors, then comes back for the reveal.
+    if (w.prize === "golden") {
+      return [
+        { band, render: () => <PrizeSlide prize={p} winner={w.project} revealed={false} /> },
+        { band: "A word from our sponsors", steps: 2, render: (step) => <SponsorsSlide step={step} /> },
+        { band, render: () => <PrizeSlide prize={p} winner={w.project} revealed /> },
+      ];
+    }
+    return [{ band, steps: 2, render: (step) => <PrizeSlide prize={p} winner={w.project} revealed={step > 0} /> }];
+  });
 
   return [
     { band: "Award ceremony", render: () => <TitleSlide /> },
@@ -258,6 +267,73 @@ function PrizeSlide({ prize, winner, revealed }: { prize: PrizeCardData; winner:
           </div>
         )}
       </div>
+    </>
+  );
+}
+
+const sponsors = [
+  {
+    name: "OpenCash",
+    logo: "/open-cash-logo.png",
+    width: 2196,
+    height: 1000,
+    sats: "400,000",
+    what: "seeded the prize pool",
+    site: "opencash.dev",
+  },
+  {
+    name: "Nodesignal",
+    logo: "/ceremony/nodesignal-logo.jpg",
+    width: 1167,
+    height: 1347,
+    sats: "400,000",
+    what: "funded the Value4Value track",
+    site: "nodesignal.space",
+  },
+];
+
+/** Step 0 is the interruption on its own; step 1 brings in the sponsors. */
+function SponsorsSlide({ step }: { step: number }) {
+  if (step === 0) {
+    return (
+      <>
+        <p className="animate-slide-up text-[11cqw] leading-[0.9] text-bark" style={display}>
+          But first
+        </p>
+        <p className="animate-slide-up-delay mt-[2cqw] text-[3.4cqw] font-bold font-stretch-condensed uppercase tracking-[0.05em] text-pumpkin">
+          A word from our sponsors
+        </p>
+      </>
+    );
+  }
+  return (
+    <>
+      <p className={`text-[2cqw] text-pumpkin ${label}`}>A word from our sponsors</p>
+      <h2 className="mt-[0.6cqw] text-[5.6cqw] leading-[0.95] text-bark" style={display}>
+        Thank you
+      </h2>
+      <ul className="mt-[2.6cqw] grid w-full max-w-[70cqw] grid-cols-2 gap-[3cqw] text-left">
+        {sponsors.map((sp, i) => (
+          <li key={sp.name} className="animate-slide-up" style={{ animationDelay: `${0.1 + i * 0.25}s` }}>
+            <div
+              className="sticker-lift flex h-[14cqw] items-center justify-center border-[0.3cqw] border-bark bg-white p-[1.6cqw]"
+              style={{ rotate: `${i ? 1 : -1}deg` }}
+            >
+              <Image src={sp.logo} alt={sp.name} width={sp.width} height={sp.height} className="h-full w-auto object-contain" />
+            </div>
+            <p className="mt-[1.6cqw] flex items-baseline gap-[0.8cqw]">
+              <span className="text-[3cqw] leading-none font-extrabold font-stretch-expanded text-pumpkin tabular-nums">{sp.sats}</span>
+              <span className="text-[1.8cqw] font-bold font-stretch-condensed uppercase">sats</span>
+            </p>
+            <p className="mt-[0.4cqw] text-[1.8cqw] font-medium">
+              {sp.name} {sp.what}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p className="animate-slide-up-delay mt-[2.4cqw] text-[1.8cqw] text-bark/85">
+        And every donor who zapped the pool bigger. Now, where were we?
+      </p>
     </>
   );
 }
