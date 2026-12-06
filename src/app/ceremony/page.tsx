@@ -8,9 +8,10 @@ import {
   useId,
   useState,
 } from "react";
+import Image from "next/image";
 import { PacketShadow } from "../components/PacketPage";
 import { prizeCards, type PrizeCardData } from "../components/prize-card/prizes";
-import { CEREMONY_LABEL, honorableMentions, presenters, winners } from "./slides";
+import { CEREMONY_LABEL, honorableMentions, presenters, winners, type Project } from "./slides";
 
 // The slideshow is one 16:9 stage, scaled to the window. Every size inside it
 // is in cqw (1% of the stage's width), so it looks the same on a laptop and a
@@ -190,24 +191,23 @@ function AgendaSlide() {
 
 /** Opens on empty slots; each key press fills the next one in. */
 function MentionsSlide({ shown }: { shown: number }) {
-  const slot = "min-h-[9cqw] px-[2cqw] py-[1.8cqw] text-left";
   return (
     <>
       <Heading>Honorable mentions</Heading>
-      <ul className="mt-[3.4cqw] grid w-full max-w-[72cqw] grid-cols-2 gap-[1.8cqw]">
+      {/* Fixed height, so filling a slot never moves the heading */}
+      <ul className="mt-[3cqw] grid h-[21cqw] w-full grid-cols-4 items-start gap-[1.8cqw] text-left">
         {honorableMentions.map((m, i) =>
           i < shown ? (
-            <li key={`${m.project}-shown`} className={`animate-slide-up border-[0.3cqw] border-bark bg-cream ${slot}`}>
-              <p className="text-[3cqw] font-bold leading-tight">{m.project}</p>
-              {m.note && <p className="mt-[0.4cqw] text-[1.6cqw] text-bark/85">{m.note}</p>}
+            <li key={`${m.name}-shown`} className="animate-slide-up">
+              <Shot project={m} tilt={i % 2 ? 1 : -1} />
+              <p className="mt-[1.4cqw] whitespace-nowrap text-[2cqw] font-bold leading-tight">{m.name}</p>
+              <p className="mt-[0.3cqw] text-[1.4cqw] leading-snug text-bark/85">{m.tagline}</p>
             </li>
           ) : (
-            <li
-              key={`${m.project}-hidden`}
-              aria-hidden
-              className={`flex items-center border-[0.3cqw] border-dashed border-bark/35 ${slot}`}
-            >
-              <span className="text-[3cqw] font-extrabold font-stretch-expanded text-bark/25 tabular-nums">{i + 1}</span>
+            <li key={`${m.name}-hidden`} aria-hidden>
+              <div className="flex aspect-[16/10] items-center justify-center border-[0.3cqw] border-dashed border-bark/35">
+                <span className="text-[3cqw] font-extrabold font-stretch-expanded text-bark/25 tabular-nums">{i + 1}</span>
+              </div>
             </li>
           )
         )}
@@ -216,29 +216,46 @@ function MentionsSlide({ shown }: { shown: number }) {
   );
 }
 
-function PrizeSlide({ prize, winner, revealed }: { prize: PrizeCardData; winner: string; revealed: boolean }) {
+function PrizeSlide({ prize, winner, revealed }: { prize: PrizeCardData; winner: Project; revealed: boolean }) {
   return (
     <>
-      <FoilWord finish={prize.finish} size={prize.word.length > 6 ? 12 : 14}>
+      <FoilWord finish={prize.finish} size={prize.word.length > 6 ? 9 : 10}>
         {prize.word}
       </FoilWord>
-      <p className="mt-[1.6cqw] text-[3.4cqw] font-bold leading-tight">{prize.title}</p>
-      <p className="mt-[0.6cqw] max-w-[50ch] text-[1.9cqw] text-bark/85 text-balance">{prize.blurb}</p>
 
-      {/* Fixed height, so the reveal never moves the prize above it */}
-      <div className="mt-[2.6cqw] flex h-[9cqw] w-full flex-col items-center justify-center border-t-[0.3cqw] border-bark pt-[1.4cqw]">
+      {/* Two fixed columns, so the reveal never moves anything around it */}
+      <div className="mt-[2.4cqw] grid w-full grid-cols-[1fr_1.1fr] items-center gap-[4cqw] text-left">
+        <div>
+          <p className="text-[3.2cqw] font-bold leading-tight">{prize.title}</p>
+          <p className="mt-[0.6cqw] text-[1.7cqw] text-bark/85 text-pretty">{prize.blurb}</p>
+          <div className="mt-[2cqw] h-[11cqw] border-t-[0.3cqw] border-bark pt-[1.4cqw]">
+            {revealed ? (
+              <>
+                <p className={`text-[1.5cqw] text-bark ${label}`}>The winner is</p>
+                <p
+                  className="animate-slide-up mt-[0.4cqw] flex items-center gap-[1.2cqw] leading-none whitespace-nowrap text-pumpkin"
+                  style={{ ...display, fontSize: winner.name.length > 12 ? "3.3cqw" : "4.6cqw" }}
+                >
+                  {winner.name}
+                  <span className="text-[3.4cqw]" aria-hidden>
+                    <span className="prize-reveal">{prize.reveal}</span>
+                  </span>
+                </p>
+                <p className="animate-slide-up-delay mt-[0.8cqw] text-[1.7cqw] font-medium">{winner.tagline}</p>
+              </>
+            ) : (
+              <p className={`text-[2cqw] text-bark/70 ${label}`}>And the winner is</p>
+            )}
+          </div>
+        </div>
         {revealed ? (
-          <>
-            <p className={`text-[1.6cqw] text-bark ${label}`}>The winner is</p>
-            <p className="animate-slide-up flex items-center gap-[1.4cqw] text-[5.2cqw] leading-none text-pumpkin" style={display}>
-              <span className="text-[4cqw]" aria-hidden>
-                <span className="prize-reveal">{prize.reveal}</span>
-              </span>
-              {winner}
-            </p>
-          </>
+          <div className="animate-slide-up">
+            <Shot project={winner} tilt={1} caption />
+          </div>
         ) : (
-          <p className={`text-[2.2cqw] text-bark/70 ${label}`}>And the winner is</p>
+          <div aria-hidden className="flex aspect-[16/10] items-center justify-center border-[0.3cqw] border-dashed border-bark/35">
+            <span className="text-[7cqw] font-extrabold font-stretch-expanded text-bark/20">?</span>
+          </div>
         )}
       </div>
     </>
@@ -258,7 +275,7 @@ function RecapSlide() {
                 {p.reveal}
               </span>
               <span className="text-[2cqw] font-semibold text-bark/85">{p.title}</span>
-              <span className="ml-auto text-[2.8cqw] font-bold">{w.project}</span>
+              <span className="ml-auto text-[2.8cqw] font-bold">{w.project.name}</span>
             </li>
           );
         })}
@@ -274,9 +291,9 @@ function ShowAndTellSlide() {
       <p className="mt-[1.2cqw] text-[2.2cqw] font-medium">Four builders, four demos.</p>
       <ol className="mt-[3cqw] flex flex-wrap justify-center gap-[1.6cqw]">
         {presenters.map((p, i) => (
-          <li key={p.project} className="flex items-baseline gap-[1cqw] bg-bark px-[2cqw] py-[1.2cqw] text-cream-deep">
+          <li key={p.name} className="flex items-baseline gap-[1cqw] bg-bark px-[2cqw] py-[1.2cqw] text-cream-deep">
             <span className="text-[2cqw] font-extrabold font-stretch-expanded tabular-nums text-pumpkin-wash/70">{i + 1}</span>
-            <span className="text-[2.4cqw] font-bold">{p.project}</span>
+            <span className="text-[2.4cqw] font-bold">{p.name}</span>
           </li>
         ))}
       </ol>
@@ -289,12 +306,21 @@ function PresenterSlide({ index }: { index: number }) {
   const next = presenters[index + 1];
   return (
     <>
-      <p className={`text-[2cqw] text-pumpkin ${label}`}>Now presenting</p>
-      <p className="animate-slide-up mt-[1cqw] max-w-[80cqw] text-[8.4cqw] leading-[0.95] text-bark text-balance" style={display}>
-        {p.project}
+      <div className="grid w-full grid-cols-[1fr_1.15fr] items-center gap-[4cqw] text-left">
+        <div>
+          <p className={`text-[2cqw] text-pumpkin ${label}`}>Now presenting</p>
+          <p className="animate-slide-up mt-[1cqw] text-[6.4cqw] leading-[0.95] text-bark text-balance" style={display}>
+            {p.name}
+          </p>
+          <p className="mt-[2cqw] text-[2.2cqw] font-medium text-bark/85 text-pretty">{p.tagline}</p>
+        </div>
+        <div className="animate-slide-up-delay">
+          <Shot project={p} tilt={1} caption />
+        </div>
+      </div>
+      <p className="absolute bottom-[1.6cqw] left-[6cqw] text-[1.6cqw] text-bark/80">
+        Up next: {next ? next.name : "Honorable mentions"}
       </p>
-      {p.note && <p className="mt-[2cqw] text-[2.4cqw] font-medium text-bark/85">{p.note}</p>}
-      <p className="absolute bottom-[2cqw] right-[3cqw] text-[1.6cqw] text-bark/80">Up next: {next ? next.project : "Honorable mentions"}</p>
     </>
   );
 }
@@ -316,6 +342,42 @@ function ClosingSlide() {
 }
 
 /* Pieces */
+
+/**
+ * A picture of the project, printed and stuck onto the packet: bark border,
+ * a slight tilt and the sticker shadow. Projects without one get a printed
+ * card with their tagline instead.
+ */
+function Shot({ project, tilt = 0, caption = false }: { project: Project; tilt?: number; caption?: boolean }) {
+  return (
+    <figure>
+      <div
+        className="sticker-lift relative aspect-[16/10] overflow-hidden border-[0.3cqw] border-bark bg-white"
+        style={{ rotate: `${tilt * 1.2}deg` }}
+      >
+        {project.image ? (
+          <Image
+            src={project.image}
+            alt={`${project.name}: ${project.tagline}`}
+            fill
+            sizes="50vw"
+            className={project.fit === "contain" ? "object-contain" : "object-cover object-top"}
+          />
+        ) : (
+          <div className="hero-autumn absolute inset-0 flex flex-col items-center justify-center gap-[1cqw] px-[3cqw] text-center text-cream">
+            <span className="text-[6cqw] leading-none" aria-hidden>
+              🕹️
+            </span>
+            <span className="text-[2.6cqw] leading-tight" style={display}>
+              {project.name}
+            </span>
+          </div>
+        )}
+      </div>
+      {caption && <figcaption className="mt-[1.2cqw] text-right text-[1.4cqw] font-semibold text-bark/80">{project.site}</figcaption>}
+    </figure>
+  );
+}
 
 function Heading({ children }: { children: ReactNode }) {
   return (
