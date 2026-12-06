@@ -266,9 +266,6 @@ function MentionBreak({ number }: { number: number }) {
       <p className="mt-[1.6cqw] text-pumpkin" style={{ ...sauce, fontSize: `${DISPLAY_XL * 1.6}cqw` }}>
         #{number}
       </p>
-      <p className={`mt-[2.4cqw] text-bark/85 ${type.body}`}>
-        {number} of {honorableMentions.length}
-      </p>
     </>
   );
 }
