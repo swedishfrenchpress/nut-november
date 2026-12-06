@@ -135,6 +135,7 @@ function buildSlides(): Slide[] {
     },
     ...honorableMentions.map((m, i) => ({
       band: `Honorable mention, ${i + 1} of ${honorableMentions.length}`,
+      footer: `Honorable mention ${i + 1} of ${honorableMentions.length}`,
       stepLabels: [m.project.name],
       notes: `${m.project.name}: ${m.why} Paste ${m.project.site} in the chat.`,
       render: () => <MentionSlide project={m.project} why={m.why} />,
