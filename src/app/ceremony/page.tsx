@@ -1,0 +1,373 @@
+"use client";
+
+import {
+  CSSProperties,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+} from "react";
+import { PacketShadow } from "../components/PacketPage";
+import { prizeCards, type PrizeCardData } from "../components/prize-card/prizes";
+import { CEREMONY_LABEL, honorableMentions, presenters, winners } from "./slides";
+
+// The slideshow is one 16:9 stage, scaled to the window. Every size inside it
+// is in cqw (1% of the stage's width), so it looks the same on a laptop and a
+// projector.
+
+const display: CSSProperties = { fontFamily: "var(--font-sauce-tm)", letterSpacing: "0.04em" };
+const label = "font-bold font-stretch-condensed uppercase tracking-[0.06em]";
+
+type Slide = {
+  /** Printed on the packet's foot band. */
+  band: string;
+  /** How many key presses the slide takes; step 1 is a reveal. */
+  steps?: number;
+  render: (step: number) => ReactNode;
+};
+
+function prize(key: string): PrizeCardData {
+  return prizeCards.find((p) => p.key === key)!;
+}
+
+function buildSlides(): Slide[] {
+  const prizeSlides: Slide[] = winners.map((w, i) => ({
+    band: `Prize ${i + 1} of ${winners.length}`,
+    steps: 2,
+    render: (step) => <PrizeSlide prize={prize(w.prize)} winner={w.project} revealed={step > 0} />,
+  }));
+
+  return [
+    { band: "Award ceremony", render: () => <TitleSlide /> },
+    { band: "Tonight", render: () => <AgendaSlide /> },
+    { band: "Honorable mentions", render: () => <MentionsSlide /> },
+    ...prizeSlides,
+    { band: "The winners", render: () => <RecapSlide /> },
+    { band: "Show and tell", render: () => <ShowAndTellSlide /> },
+    ...presenters.map((p, i) => ({
+      band: `Show and tell, ${i + 1} of ${presenters.length}`,
+      render: () => <PresenterSlide index={i} />,
+    })),
+    { band: "Thank you", render: () => <ClosingSlide /> },
+  ];
+}
+
+const slides = buildSlides();
+// Every key press is one frame: a slide, or one step of a slide's reveal.
+const frames = slides.flatMap((slide, s) => Array.from({ length: slide.steps ?? 1 }, (_, step) => ({ s, step })));
+
+export default function Ceremony() {
+  const [frame, setFrame] = useState(0);
+
+  // Remember the slide in the URL so a reload keeps your place.
+  useEffect(() => {
+    const n = Number(window.location.hash.replace("#", ""));
+    if (Number.isInteger(n) && n > 1) {
+      const first = frames.findIndex((f) => f.s === n - 1);
+      // Restoring from the URL belongs to the first paint, not to an effect
+      // reacting to state, so set it once here.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (first >= 0) setFrame(first);
+    }
+  }, []);
+
+  const go = useCallback(
+    (to: number) => {
+      const next = Math.max(0, Math.min(frames.length - 1, to));
+      setFrame(next);
+      window.history.replaceState(null, "", `#${frames[next].s + 1}`);
+    },
+    []
+  );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) {
+        e.preventDefault();
+        go(frame + 1);
+      } else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) {
+        e.preventDefault();
+        go(frame - 1);
+      } else if (e.key === "Home") {
+        go(0);
+      } else if (e.key === "End") {
+        go(frames.length - 1);
+      } else if (e.key === "f" || e.key === "F") {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen?.();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [frame, go]);
+
+  const { s, step } = frames[frame];
+  const slide = slides[s];
+
+  return (
+    <main
+      id="main"
+      className="hero-autumn fixed inset-0 flex select-none items-center justify-center overflow-hidden"
+      onClick={() => go(frame + 1)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        go(frame - 1);
+      }}
+    >
+      <h1 className="sr-only">Nut November award ceremony</h1>
+      <div
+        className="relative aspect-video w-[min(100vw,calc(100vh*16/9))]"
+        style={{ containerType: "inline-size" }}
+      >
+        <div className="absolute inset-[3.2cqw]">
+          <PacketShadow />
+          <div className="packet-edge relative h-full bg-bark p-[0.3cqw]" style={{ "--tooth": "1.8cqw" } as CSSProperties}>
+            <div className="packet-edge flex h-full flex-col bg-cream-deep text-bark">
+              {/* key forces the entrance animation to replay on each slide */}
+              <section key={s} aria-live="polite" className="relative flex min-h-0 flex-1 flex-col items-center justify-center px-[6cqw] pt-[2cqw] text-center">
+                {slide.render(step)}
+              </section>
+              <div className={`flex items-center justify-between bg-bark px-[3cqw] py-[0.9cqw] text-[1.5cqw] text-cream-deep ${label}`}>
+                <p>{slide.band}</p>
+                <p className="tabular-nums">
+                  {s + 1} / {slides.length}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+/* Slides */
+
+function TitleSlide() {
+  return (
+    <>
+      <FoilWord finish="gold" size={11}>
+        NUT
+        <br />
+        NOVEMBER
+      </FoilWord>
+      <p className="mt-[2.6cqw] text-[3.4cqw] font-bold font-stretch-condensed uppercase tracking-[0.05em] text-pumpkin animate-slide-up-delay">
+        Award ceremony
+      </p>
+      <p className="mt-[0.6cqw] text-[2cqw] font-medium text-bark animate-slide-up-delay">{CEREMONY_LABEL}</p>
+      <Sticker />
+    </>
+  );
+}
+
+function AgendaSlide() {
+  const items = [
+    ["Honorable mentions", `${honorableMentions.length} projects we loved`],
+    ["The winners", `${winners.length} prizes, from Freshly Minted to the Golden Nut`],
+    ["Show and tell", `${presenters.length} builders demo what they made`],
+  ];
+  return (
+    <>
+      <Heading>Tonight</Heading>
+      <ol className="mt-[3.4cqw] w-full max-w-[64cqw] text-left">
+        {items.map(([title, note], i) => (
+          <li key={title} className="flex items-baseline gap-[2.4cqw] border-t-[0.3cqw] border-bark py-[1.4cqw] last:border-b-[0.3cqw]">
+            <span className="w-[4cqw] text-[3.6cqw] font-extrabold font-stretch-expanded text-pumpkin tabular-nums">{i + 1}</span>
+            <span className="text-[3cqw] font-bold">{title}</span>
+            <span className="ml-auto text-[1.8cqw] text-bark/85">{note}</span>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+function MentionsSlide() {
+  return (
+    <>
+      <Heading>Honorable mentions</Heading>
+      <ul className="mt-[3.4cqw] grid w-full max-w-[72cqw] grid-cols-2 gap-[1.8cqw]">
+        {honorableMentions.map((m, i) => (
+          <li
+            key={m.project}
+            className="animate-slide-up border-[0.3cqw] border-bark bg-cream px-[2cqw] py-[1.8cqw] text-left"
+            style={{ animationDelay: `${0.15 + i * 0.12}s` }}
+          >
+            <p className="text-[3cqw] font-bold leading-tight">{m.project}</p>
+            {m.note && <p className="mt-[0.4cqw] text-[1.6cqw] text-bark/85">{m.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function PrizeSlide({ prize, winner, revealed }: { prize: PrizeCardData; winner: string; revealed: boolean }) {
+  return (
+    <>
+      <FoilWord finish={prize.finish} size={prize.word.length > 6 ? 12 : 14}>
+        {prize.word}
+      </FoilWord>
+      <p className="mt-[1.6cqw] text-[3.4cqw] font-bold leading-tight">{prize.title}</p>
+      <p className="mt-[0.6cqw] max-w-[50ch] text-[1.9cqw] text-bark/85 text-balance">{prize.blurb}</p>
+
+      {/* Fixed height, so the reveal never moves the prize above it */}
+      <div className="mt-[2.6cqw] flex h-[9cqw] w-full flex-col items-center justify-center border-t-[0.3cqw] border-bark pt-[1.4cqw]">
+        {revealed ? (
+          <>
+            <p className={`text-[1.6cqw] text-bark ${label}`}>The winner is</p>
+            <p className="animate-slide-up flex items-center gap-[1.4cqw] text-[5.2cqw] leading-none text-pumpkin" style={display}>
+              <span className="text-[4cqw]" aria-hidden>
+                <span className="prize-reveal">{prize.reveal}</span>
+              </span>
+              {winner}
+            </p>
+          </>
+        ) : (
+          <p className={`text-[2.2cqw] text-bark/70 ${label}`}>And the winner is</p>
+        )}
+      </div>
+    </>
+  );
+}
+
+function RecapSlide() {
+  return (
+    <>
+      <Heading>The winners</Heading>
+      <ul className="mt-[2cqw] w-full max-w-[70cqw] text-left">
+        {[...winners].reverse().map((w) => {
+          const p = prize(w.prize);
+          return (
+            <li key={w.prize} className="flex items-center gap-[2cqw] border-t-[0.3cqw] border-bark py-[0.7cqw] last:border-b-[0.3cqw]">
+              <span className="text-[2.6cqw]" aria-hidden>
+                {p.reveal}
+              </span>
+              <span className="text-[2cqw] font-semibold text-bark/85">{p.title}</span>
+              <span className="ml-auto text-[2.8cqw] font-bold">{w.project}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function ShowAndTellSlide() {
+  return (
+    <>
+      <Heading>Show and tell</Heading>
+      <p className="mt-[1.2cqw] text-[2.2cqw] font-medium">Four builders, four demos.</p>
+      <ol className="mt-[3cqw] flex flex-wrap justify-center gap-[1.6cqw]">
+        {presenters.map((p, i) => (
+          <li key={p.project} className="flex items-baseline gap-[1cqw] bg-bark px-[2cqw] py-[1.2cqw] text-cream-deep">
+            <span className="text-[2cqw] font-extrabold font-stretch-expanded tabular-nums text-pumpkin-wash/70">{i + 1}</span>
+            <span className="text-[2.4cqw] font-bold">{p.project}</span>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+function PresenterSlide({ index }: { index: number }) {
+  const p = presenters[index];
+  const next = presenters[index + 1];
+  return (
+    <>
+      <p className={`text-[2cqw] text-pumpkin ${label}`}>Now presenting</p>
+      <p className="animate-slide-up mt-[1cqw] max-w-[80cqw] text-[8.4cqw] leading-[0.95] text-bark text-balance" style={display}>
+        {p.project}
+      </p>
+      <p className="mt-[2cqw] inline-block bg-bark px-[1.6cqw] py-[0.6cqw] text-[2cqw] font-bold text-cream-deep">{p.note}</p>
+      {next && <p className="absolute bottom-[2cqw] right-[3cqw] text-[1.6cqw] text-bark/80">Up next: {next.project}</p>}
+    </>
+  );
+}
+
+function ClosingSlide() {
+  return (
+    <>
+      <FoilWord finish="gold" size={12}>
+        THANK YOU
+      </FoilWord>
+      <p className="mt-[2.4cqw] max-w-[36ch] text-[2.6cqw] font-medium text-balance animate-slide-up-delay">
+        To every builder who shipped, every donor who grew the pool, and everyone who couldn&apos;t hold their nuts.
+      </p>
+      <p className={`mt-[2.4cqw] text-[2.4cqw] text-pumpkin ${label} animate-slide-up-delay`}>See you next November</p>
+      <p className="mt-[0.4cqw] text-[1.8cqw] font-bold animate-slide-up-delay">nutnovember.org</p>
+      <Sticker />
+    </>
+  );
+}
+
+/* Pieces */
+
+function Heading({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="animate-slide-up text-[7cqw] leading-[0.95] text-bark" style={display}>
+      {children}
+    </h2>
+  );
+}
+
+/**
+ * The hero's foil wordmark: letters cut out of the packet paper with a foil
+ * finish behind them and one bark outline around the word. Same layering as
+ * Hero and PrizeCard; the finishes live in globals.css.
+ */
+function FoilWord({ finish, size, children }: { finish: PrizeCardData["finish"]; size: number; children: ReactNode }) {
+  const outlineId = `foil-outline-${useId().replace(/[^\w-]/g, "")}`;
+  const type: CSSProperties = { ...display, fontSize: `${size}cqw`, lineHeight: 0.78, padding: "0.04em 0.12em" };
+  return (
+    <div className="animate-slide-up relative isolate mx-auto w-fit">
+      <div className="prize-holo absolute inset-0" data-finish={finish} aria-hidden>
+        <span className="prize-holo-bands" />
+        <span className="prize-holo-foil" />
+        <span className="prize-holo-glare" />
+      </div>
+      <p className="relative bg-white text-black mix-blend-screen" style={type}>
+        {children}
+      </p>
+      <div aria-hidden className="absolute inset-0 bg-cream-deep text-white mix-blend-multiply" style={type}>
+        {children}
+      </div>
+      <svg width="0" height="0" className="absolute" aria-hidden>
+        <filter id={outlineId} x="-5%" y="-10%" width="110%" height="120%">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="fat" />
+          <feMorphology in="SourceAlpha" operator="erode" radius="0.6" result="thin" />
+          <feComposite in="fat" in2="thin" operator="out" result="ring" />
+          <feFlood floodColor="#5C2E12" />
+          <feComposite in2="ring" operator="in" />
+        </filter>
+      </svg>
+      <div aria-hidden className="absolute inset-0 text-bark [transform:translateZ(0)]" style={{ ...type, filter: `url(#${outlineId})` }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** The hero's "100% nutty" sticker, stuck on the packet's corner. */
+function Sticker() {
+  const ringId = useId();
+  return (
+    <div className="sticker-lift absolute right-[3cqw] top-[3cqw] w-[12cqw] rotate-6 rounded-full border-[0.3cqw] border-cream bg-bark p-[0.3cqw]">
+      <div className="relative aspect-square">
+        <span className="absolute inset-0 flex items-center justify-center text-[3cqw]">🌰</span>
+        <svg viewBox="0 0 200 200" className="rotate-circle absolute inset-0 h-full w-full">
+          <defs>
+            <path id={ringId} d="M100 100m-75 0a75 75 0 1 0 150 0a75 75 0 1 0-150 0" />
+          </defs>
+          <text className="fill-white uppercase" style={{ fontFamily: "var(--font-archivo)", fontStretch: "75%", fontSize: "20px", fontWeight: 700 }}>
+            <textPath href={`#${ringId}`} textLength="468" lengthAdjust="spacing">
+              {"100% NUTTY   100% CERTIFIED ORGANIC   "}
+            </textPath>
+          </text>
+        </svg>
+      </div>
+    </div>
+  );
+}
