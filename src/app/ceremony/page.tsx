@@ -12,6 +12,7 @@ import Image from "next/image";
 import { PacketShadow } from "../components/PacketPage";
 import { prizeCards, type PrizeCardData } from "../components/prize-card/prizes";
 import { CEREMONY_LABEL, honorableMentions, presenters, winners, type Project } from "./slides";
+import "./ceremony.css";
 
 // The slideshow is one 16:9 stage, scaled to the window. Every size inside it
 // is in cqw (1% of the stage's width), so it looks the same on a laptop and a
@@ -37,12 +38,18 @@ function buildSlides(): Slide[] {
     const band = `Prize ${i + 1} of ${winners.length}`;
     const p = prize(w.prize);
     // The troll: the Golden Nut stops on "And the winner is", cuts to the
-    // sponsors, then comes back for the reveal.
+    // sponsors, then comes back: the same screen, a drumroll, then the
+    // winner with confetti.
     if (w.prize === "golden") {
+      const finale: Stage[] = ["tease", "drumroll", "revealed"];
       return [
         { band, render: () => <PrizeSlide prize={p} winner={w.project} revealed={false} /> },
         { band: "A word from our sponsors", steps: 2, render: (step) => <SponsorsSlide step={step} /> },
-        { band, render: () => <PrizeSlide prize={p} winner={w.project} revealed /> },
+        {
+          band,
+          steps: finale.length,
+          render: (step) => <PrizeSlide prize={p} winner={w.project} stage={finale[step]} celebrate />,
+        },
       ];
     }
     return [{ band, steps: 2, render: (step) => <PrizeSlide prize={p} winner={w.project} revealed={step > 0} /> }];
@@ -225,9 +232,26 @@ function MentionsSlide({ shown }: { shown: number }) {
   );
 }
 
-function PrizeSlide({ prize, winner, revealed }: { prize: PrizeCardData; winner: Project; revealed: boolean }) {
+type Stage = "tease" | "drumroll" | "revealed";
+
+function PrizeSlide({
+  prize,
+  winner,
+  revealed = false,
+  stage = revealed ? "revealed" : "tease",
+  celebrate = false,
+}: {
+  prize: PrizeCardData;
+  winner: Project;
+  revealed?: boolean;
+  stage?: Stage;
+  /** The finale: confetti and a big trophy on the reveal. */
+  celebrate?: boolean;
+}) {
+  revealed = stage === "revealed";
   return (
     <>
+      {celebrate && revealed && <Confetti />}
       <FoilWord finish={prize.finish} size={prize.word.length > 6 ? 9 : 10}>
         {prize.word}
       </FoilWord>
@@ -246,24 +270,39 @@ function PrizeSlide({ prize, winner, revealed }: { prize: PrizeCardData; winner:
                   style={{ ...display, fontSize: winner.name.length > 12 ? "3.3cqw" : "4.6cqw" }}
                 >
                   {winner.name}
-                  <span className="text-[3.4cqw]" aria-hidden>
-                    <span className="prize-reveal">{prize.reveal}</span>
-                  </span>
+                  {!celebrate && (
+                    <span className="text-[3.4cqw]" aria-hidden>
+                      <span className="prize-reveal">{prize.reveal}</span>
+                    </span>
+                  )}
                 </p>
                 <p className="animate-slide-up-delay mt-[0.8cqw] text-[1.7cqw] font-medium">{winner.tagline}</p>
               </>
+            ) : stage === "drumroll" ? (
+              <p className="ceremony-drumroll mt-[0.6cqw] text-[5cqw] leading-none text-pumpkin" style={display}>
+                Drumroll<span className="ceremony-dots" aria-hidden><span>.</span><span>.</span><span>.</span></span>
+              </p>
             ) : (
               <p className={`text-[2cqw] text-bark/70 ${label}`}>And the winner is</p>
             )}
           </div>
         </div>
         {revealed ? (
-          <div className="animate-slide-up">
+          <div className="animate-slide-up relative">
             <Shot project={winner} tilt={1} caption />
+            {celebrate && (
+              <span aria-hidden className="ceremony-trophy absolute -left-[4cqw] -top-[5cqw] text-[11cqw] leading-none">
+                <span className="prize-reveal">🏆</span>
+              </span>
+            )}
           </div>
         ) : (
           <div aria-hidden className="flex aspect-[16/10] items-center justify-center border-[0.3cqw] border-dashed border-bark/35">
-            <span className="text-[7cqw] font-extrabold font-stretch-expanded text-bark/20">?</span>
+            {stage === "drumroll" ? (
+              <span className="ceremony-drum text-[8cqw] leading-none">🥁</span>
+            ) : (
+              <span className="text-[7cqw] font-extrabold font-stretch-expanded text-bark/20">?</span>
+            )}
           </div>
         )}
       </div>
@@ -418,6 +457,57 @@ function ClosingSlide() {
 }
 
 /* Pieces */
+
+// Confetti in the packet's colours and the prize foils'. Positions come from
+// a fixed seed so every run of the finale looks the same.
+const CONFETTI_COLORS = ["#B94A16", "#e6c27c", "#fbf0d4", "#c9973f", "#5C2E12", "#3fe0a0", "#ff4fa3", "#2fd8ff"];
+const confettiPieces = (() => {
+  let seed = 8;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  return Array.from({ length: 140 }, (_, i) => {
+    const angle = rand() * Math.PI * 2;
+    const reach = 18 + rand() * 42;
+    return {
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      dx: `${Math.cos(angle) * reach}cqw`,
+      dy: `${Math.sin(angle) * reach * 0.6 - 12}cqw`,
+      fall: `${20 + rand() * 30}cqw`,
+      spin: `${(rand() - 0.5) * 1440}deg`,
+      delay: `${rand() * 0.35 + (i % 2) * 0.5}s`,
+      duration: `${2.6 + rand() * 1.8}s`,
+      w: `${0.5 + rand() * 0.7}cqw`,
+      h: `${0.9 + rand() * 1.2}cqw`,
+      round: rand() > 0.7,
+    };
+  });
+})();
+
+function Confetti() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+      {confettiPieces.map((c, i) => (
+        <span
+          key={i}
+          className="ceremony-confetti"
+          style={
+            {
+              background: c.color,
+              width: c.w,
+              height: c.round ? c.w : c.h,
+              borderRadius: c.round ? "50%" : "1px",
+              animationDelay: c.delay,
+              animationDuration: c.duration,
+              "--dx": c.dx,
+              "--dy": c.dy,
+              "--fall": c.fall,
+              "--spin": c.spin,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
 
 /**
  * A picture of the project, printed and stuck onto the packet: bark border,
