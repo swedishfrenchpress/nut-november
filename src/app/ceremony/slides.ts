@@ -106,4 +106,5 @@ export const presenters: Project[] = [
   projects.blindCosigner,
   projects.beepos,
   projects.nutcheck,
+  projects.giveswipe,
 ];

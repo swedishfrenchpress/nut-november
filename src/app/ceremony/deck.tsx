@@ -118,7 +118,7 @@ function buildSlides(): Slide[] {
     {
       band: "Today",
       stepLabels: ["Agenda"],
-      notes: "Four demos, four honorable mentions, five prizes.",
+      notes: "Five demos, four honorable mentions, five prizes.",
       render: () => <AgendaSlide />,
     },
     ...presenters.map((p, i) => ({
