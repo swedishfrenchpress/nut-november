@@ -3,7 +3,7 @@
 import { CSSProperties, ReactNode, useId } from "react";
 import Image from "next/image";
 import { prizeCards, type PrizeCardData } from "../components/prize-card/prizes";
-import { CEREMONY_LABEL, community, honorableMentions, presenters, winners, type Project } from "./slides";
+import { CEREMONY_LABEL, community, funFacts, highlights, honorableMentions, presenters, value4valueTrack, winners, type Project } from "./slides";
 import "./ceremony.css";
 
 // The deck is one 16:9 stage. Every size inside it is in cqw (1% of the
@@ -49,7 +49,8 @@ export type Slide = {
   render: (step: number) => ReactNode;
 };
 
-type Winner = (typeof winners)[number];
+type FoilFinish = PrizeCardData["finish"] | "copper";
+type WinnerEntry = { project: Project; sats: number };
 
 function prize(key: string): PrizeCardData {
   return prizeCards.find((p) => p.key === key)!;
@@ -58,15 +59,37 @@ function prize(key: string): PrizeCardData {
 const sats = (n: number) => n.toLocaleString("en-US");
 
 function buildSlides(): Slide[] {
+  const value4valueSlide: Slide = {
+    band: "Nodesignal Value4Value track",
+    footer: "Nodesignal Value4Value track",
+    steps: 2,
+    stepLabels: ["Value4Value, and the winner is", `${value4valueTrack.project.name} revealed`],
+    notes: `Hand over to Nodesignal to present the Value4Value track winner: ${value4valueTrack.project.name}, ${sats(value4valueTrack.sats)} sats. Paste ${value4valueTrack.project.site} in the chat after the reveal.`,
+    render: (step) => (
+      <PrizeSlide
+        prize={{
+          word: value4valueTrack.word,
+          title: value4valueTrack.title,
+          blurb: value4valueTrack.blurb,
+          finish: "copper",
+        }}
+        winner={value4valueTrack}
+        moment={step > 0 ? "revealed" : "tease"}
+        presentedBy={value4valueTrack.sponsor}
+      />
+    ),
+  };
+
   const prizeSlides: Slide[] = winners.flatMap((w, i): Slide[] => {
     const band = `Prize ${i + 1} of ${winners.length}`;
     const p = prize(w.prize);
     const notes = `${p.title}: ${w.project.name}, ${sats(w.sats)} sats. Paste ${w.project.site} in the chat after the reveal.`;
-    // The troll: the Golden Nut stops on "And the winner is", cuts to the
-    // sponsors, then comes back to the same screen, a drumroll, the winner
-    // filling the stage, and finally their card.
+    // Nodesignal's 400k Value4Value track sits right after the four smaller
+    // prizes and before the Golden Nut. The Golden Nut itself stops on "And
+    // the winner is", cuts to the sponsors, then comes back for the finale.
     if (w.prize === "golden") {
       return [
+        value4valueSlide,
         {
           band,
           footer: band,
@@ -112,14 +135,38 @@ function buildSlides(): Slide[] {
     {
       band: "Award ceremony",
       stepLabels: ["Title"],
-      notes: "Welcome everyone. Cashu is bitcoin ecash: private, and you hold it like coins. Demos first, then honorable mentions, then the five prizes.",
+      notes: "Welcome everyone. Cashu is bitcoin ecash: private, and you hold it like coins. Quick recap of November first, then Nodesignal, demos, honorable mentions, and the prizes.",
       render: () => <TitleSlide />,
+    },
+    {
+      band: "By the numbers",
+      stepLabels: ["By the numbers"],
+      notes: "138 unique projects this year vs 21 in 2025 — more than 6x growth. 98 came from first-time Cashu contributors, and sponsors plus 32 community donors pushed the total prize pool past 2.1 million sats.",
+      render: () => <HighlightsSlide />,
+    },
+    {
+      band: "Meanwhile in November",
+      stepLabels: ["Fun facts"],
+      notes: "A few fun stats from the submissions: Testnut Pocket beat the midnight UTC deadline by 38 seconds (30 projects landed on Nov 27 alone), five different builders named their project NutCheck, 12 entries came from self-declared AI agents, and one community donor dropped 836,100 sats.",
+      render: () => <FunFactsSlide />,
     },
     {
       band: "Today",
       stepLabels: ["Agenda"],
-      notes: "Five demos, four honorable mentions, five prizes.",
+      notes: "Nodesignal intro (~3 min), five demos, four honorable mentions, the four prizes, Nodesignal's Value4Value winner, and the Golden Nut.",
       render: () => <AgendaSlide />,
+    },
+    {
+      band: "Nodesignal",
+      stepLabels: ["Nodesignal intro"],
+      notes: `Introduce Nodesignal (~3 min): who they are, why they sponsored the 400,000-sat Value4Value track, and note they'll be back to present their track winner. Paste ${value4valueTrack.sponsor.site} in the chat.`,
+      render: () => <NodesignalIntroSlide />,
+    },
+    {
+      band: "Show and tell",
+      stepLabels: ["Show and tell"],
+      notes: `Transition into the ${presenters.length} live demos. Speaking order: ${presenters.map((p) => p.name).join(", ")}. Up first: ${presenters[0].name}.`,
+      render: () => <ShowAndTellSlide />,
     },
     ...presenters.map((p, i) => ({
       band: `Show and tell, ${i + 1} of ${presenters.length}`,
@@ -151,8 +198,8 @@ function buildSlides(): Slide[] {
     ...prizeSlides,
     {
       band: "The winners",
-      stepLabels: ["All five winners"],
-      notes: "Congratulations to all five. Winners, look out for a message about your sats.",
+      stepLabels: ["All winners"],
+      notes: "Congratulations to all six winners. Winners, look out for a message about your sats.",
       render: () => <RecapSlide />,
     },
     {
@@ -209,23 +256,99 @@ function TitleSlide() {
   );
 }
 
+function HighlightsSlide() {
+  return (
+    <>
+      <Heading>By the numbers</Heading>
+      <dl className="mt-[4cqw] grid w-full max-w-[86cqw] grid-cols-3 gap-[4cqw] text-left">
+        {highlights.map((item) => (
+          <div key={item.label} className="border-t-[0.3cqw] border-bark pt-[2cqw]">
+            <dd className="text-pumpkin" style={displayL}>
+              {item.value}
+            </dd>
+            <dt className={`mt-[1.4cqw] ${type.title}`}>{item.label}</dt>
+            <p className={`mt-[0.8cqw] text-bark/85 text-pretty ${type.body}`}>{item.detail}</p>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
+function FunFactsSlide() {
+  return (
+    <>
+      <Heading>Meanwhile in November</Heading>
+      <ul className="mt-[3cqw] w-full max-w-[86cqw] text-left">
+        {funFacts.map((fact) => (
+          <li key={fact.hook} className="grid grid-cols-[26cqw_1fr] items-baseline gap-[3cqw] border-t-[0.3cqw] border-bark py-[1.6cqw] last:border-b-[0.3cqw]">
+            <span className={`text-pumpkin ${type.title}`}>{fact.hook}</span>
+            <span className={`text-bark/85 text-pretty ${type.body}`}>{fact.story}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function AgendaSlide() {
   const items = [
+    ["Nodesignal", "A quick word from our Value4Value track sponsor"],
     ["Show and tell", presenters.map((p) => p.name).join(", ").replace(/, ([^,]*)$/, " and $1") + " show what they built"],
     ["Honorable mentions", "Four more we couldn't leave out"],
-    ["The winners", `${winners.length} prizes, from Freshly Minted to the Golden Nut`],
+    ["The winners", `${winners.length} prizes plus Value4Value, building up to the Golden Nut`],
   ];
   return (
     <>
       <Heading>Today</Heading>
-      <ol className="mt-[3.4cqw] w-full max-w-[84cqw] text-left">
+      <ol className="mt-[3cqw] w-full max-w-[84cqw] text-left">
         {items.map(([title, note]) => (
-          <li key={title} className="grid grid-cols-[30cqw_1fr] items-baseline gap-[3cqw] border-t-[0.3cqw] border-bark py-[2cqw] last:border-b-[0.3cqw]">
+          <li key={title} className="grid grid-cols-[30cqw_1fr] items-baseline gap-[3cqw] border-t-[0.3cqw] border-bark py-[1.6cqw] last:border-b-[0.3cqw]">
             <span className={type.title}>{title}</span>
             <span className={`text-bark/85 text-pretty ${type.body}`}>{note}</span>
           </li>
         ))}
       </ol>
+    </>
+  );
+}
+
+/** Opening spot for Nodesignal (~3 min) to introduce themselves and their track. */
+function NodesignalIntroSlide() {
+  const { sponsor } = value4valueTrack;
+  return (
+    <div className="grid w-full max-w-[80cqw] grid-cols-[24cqw_1fr] items-center gap-[5cqw] text-left">
+      <div className="flex items-center justify-center bg-cream-deep">
+        <Image
+          src={sponsor.logo}
+          alt={sponsor.name}
+          width={sponsor.width}
+          height={sponsor.height}
+          className="h-[24cqw] w-auto object-contain mix-blend-multiply"
+        />
+      </div>
+      <div className="flex flex-col">
+        <p className={`text-pumpkin ${type.label}`}>Value4Value track sponsor</p>
+        <p className="mt-[1.2cqw]" style={displayL}>
+          {sponsor.name}
+        </p>
+        <p className={`mt-[1.6cqw] text-bark/85 text-pretty ${type.body}`}>
+          German Bitcoin podcast and sponsor of the {sats(value4valueTrack.sats)}-sat Value4Value track for podcasts and creators.
+        </p>
+        <p className={`mt-[1.6cqw] ${type.body}`}>{sponsor.site}</p>
+      </div>
+    </div>
+  );
+}
+
+function ShowAndTellSlide() {
+  return (
+    <>
+      <Heading>Show and tell</Heading>
+      <p className={`mt-[2.4cqw] text-bark/85 ${type.body}`}>Five builders showing what they built.</p>
+      <p className={`mt-[2.6cqw] max-w-[74cqw] text-balance text-pumpkin ${type.body}`}>
+        {presenters.map((p) => p.name).join(", ").replace(/, ([^,]*)$/, " and $1")}
+      </p>
     </>
   );
 }
@@ -296,7 +419,17 @@ type Moment = "tease" | "drumroll" | "revealed";
  * whole time; only the area under it changes, so the reveal is the one thing
  * on screen that moves.
  */
-function PrizeSlide({ prize, winner, moment }: { prize: PrizeCardData; winner: Winner; moment: Moment }) {
+function PrizeSlide({
+  prize,
+  winner,
+  moment,
+  presentedBy,
+}: {
+  prize: Pick<PrizeCardData, "word" | "title" | "blurb"> & { finish: FoilFinish };
+  winner: WinnerEntry;
+  moment: Moment;
+  presentedBy?: { name: string; logo: string; width: number; height: number };
+}) {
   return (
     <div className="flex w-full flex-col items-center">
       <FoilWord finish={prize.finish} size={DISPLAY_XL}>
@@ -309,6 +442,20 @@ function PrizeSlide({ prize, winner, moment }: { prize: PrizeCardData; winner: W
           <div className="flex flex-col items-center">
             <p className={type.title}>{prize.title}</p>
             <p className={`mt-[0.8cqw] max-w-[44ch] text-bark/85 text-balance ${type.body}`}>{prize.blurb}</p>
+            {presentedBy && (
+              <p className={`mt-[1.6cqw] flex items-center gap-[1.2cqw] ${type.label}`}>
+                <span className="flex h-[3.4cqw] items-center justify-center bg-cream-deep">
+                  <Image
+                    src={presentedBy.logo}
+                    alt={presentedBy.name}
+                    width={presentedBy.width}
+                    height={presentedBy.height}
+                    className="h-full w-auto object-contain mix-blend-multiply"
+                  />
+                </span>
+                <span>Presented by {presentedBy.name}</span>
+              </p>
+            )}
             {moment === "drumroll" ? (
               <p className="ceremony-drumroll mt-[4cqw] text-pumpkin" style={displayL}>
                 Drumroll
@@ -319,7 +466,7 @@ function PrizeSlide({ prize, winner, moment }: { prize: PrizeCardData; winner: W
                 </span>
               </p>
             ) : (
-              <p className="mt-[4cqw] text-pumpkin" style={displayL}>
+              <p className={`${presentedBy ? "mt-[2.8cqw]" : "mt-[4cqw]"} text-pumpkin`} style={displayL}>
                 And the winner is
               </p>
             )}
@@ -331,7 +478,7 @@ function PrizeSlide({ prize, winner, moment }: { prize: PrizeCardData; winner: W
 }
 
 /** The winner lands under their prize: picture first, name a beat later. */
-function WinnerReveal({ winner }: { winner: Winner }) {
+function WinnerReveal({ winner }: { winner: WinnerEntry }) {
   const { project } = winner;
   const text = (
     <div className={`ceremony-reveal-name flex flex-col ${project.image ? "text-left" : "items-center text-center"}`}>
@@ -346,7 +493,7 @@ function WinnerReveal({ winner }: { winner: Winner }) {
       </p>
     </div>
   );
-  // Nutcade has no picture yet: the name carries the reveal on its own
+  // Fallback when a project has no screenshot: the name carries the reveal on its own
   if (!project.image) return text;
   return (
     <div className="grid w-full grid-cols-[1fr_1.1fr] items-center gap-[4cqw]">
@@ -364,7 +511,7 @@ function WinnerReveal({ winner }: { winner: Winner }) {
 }
 
 /** The Golden Nut's own beat: the winner fills the stage in gold foil. */
-function FinaleSlide({ prize, winner }: { prize: PrizeCardData; winner: Winner }) {
+function FinaleSlide({ prize, winner }: { prize: PrizeCardData; winner: WinnerEntry }) {
   return (
     <>
       <Confetti />
@@ -426,11 +573,11 @@ function RecapSlide() {
   return (
     <>
       <Heading>The winners</Heading>
-      <ul className="mt-[2.4cqw] w-full max-w-[80cqw] text-left">
+      <ul className="mt-[2cqw] w-full max-w-[80cqw] text-left">
         {[...winners].reverse().map((w) => {
           const p = prize(w.prize);
           return (
-            <li key={w.prize} className="grid grid-cols-[22cqw_1fr_auto] items-center gap-[3cqw] py-[0.7cqw]">
+            <li key={w.prize} className="grid grid-cols-[22cqw_1fr_auto] items-center gap-[3cqw] py-[0.55cqw]">
               <FoilWord finish={p.finish} size={4.4} align="left">
                 {p.word}
               </FoilWord>
@@ -439,6 +586,13 @@ function RecapSlide() {
             </li>
           );
         })}
+        <li className="mt-[0.8cqw] grid grid-cols-[22cqw_1fr_auto] items-center gap-[3cqw] border-t-[0.2cqw] border-bark/25 pt-[1.1cqw]">
+          <FoilWord finish="copper" size={4.4} align="left">
+            {value4valueTrack.word}
+          </FoilWord>
+          <span className={type.title}>{value4valueTrack.project.name}</span>
+          <span className={`text-pumpkin ${type.body}`}>{sats(value4valueTrack.sats)} sats</span>
+        </li>
       </ul>
     </>
   );
@@ -564,7 +718,7 @@ function FoilWord({
   align = "center",
   children,
 }: {
-  finish: PrizeCardData["finish"];
+  finish: FoilFinish;
   size: number;
   align?: "center" | "left";
   children: ReactNode;
