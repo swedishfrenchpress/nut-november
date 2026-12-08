@@ -135,7 +135,7 @@ function buildSlides(): Slide[] {
     {
       band: "Award ceremony",
       stepLabels: ["Title"],
-      notes: "Welcome everyone. Cashu is bitcoin ecash: private, and you hold it like coins. Quick recap of November first, then Nodesignal, demos, honorable mentions, and the prizes.",
+      notes: "Welcome everyone. Cashu is bitcoin ecash: private, and you hold it like coins. Quick recap of November first, then Nodesignal, demos, and the prizes. The honorable mentions are a surprise, so don't announce them yet.",
       render: () => <TitleSlide />,
     },
     {
@@ -153,7 +153,7 @@ function buildSlides(): Slide[] {
     {
       band: "Today",
       stepLabels: ["Agenda"],
-      notes: "Nodesignal intro (~3 min), five demos, four honorable mentions, the four prizes, Nodesignal's Value4Value winner, and the Golden Nut.",
+      notes: "Nodesignal intro (~3 min), five demos, the four prizes, Nodesignal's Value4Value winner, and the Golden Nut. The honorable mentions are a surprise, so don't mention them.",
       render: () => <AgendaSlide />,
     },
     {
@@ -172,7 +172,7 @@ function buildSlides(): Slide[] {
       band: `Show and tell, ${i + 1} of ${presenters.length}`,
       stepLabels: [`${p.name} demo`],
       notes: `Hand over to ${p.name}. Paste ${p.site} in the chat.`,
-      render: () => <DemoSlide project={p} upNext={presenters[i + 1]?.name ?? "Honorable mentions"} />,
+      render: () => <DemoSlide project={p} upNext={presenters[i + 1]?.name} />,
     })),
     {
       band: "Honorable mentions",
@@ -295,7 +295,6 @@ function AgendaSlide() {
   const items = [
     ["Nodesignal", "A quick word from our Value4Value track sponsor"],
     ["Show and tell", presenters.map((p) => p.name).join(", ").replace(/, ([^,]*)$/, " and $1") + " show what they built"],
-    ["Honorable mentions", "Four more we couldn't leave out"],
     ["The winners", `${winners.length} prizes plus Value4Value, building up to the Golden Nut`],
   ];
   return (
@@ -354,7 +353,7 @@ function ShowAndTellSlide() {
 }
 
 /** A demo: the builder is talking over it, so the picture is the hero. */
-function DemoSlide({ project, upNext }: { project: Project; upNext: string }) {
+function DemoSlide({ project, upNext }: { project: Project; upNext?: string }) {
   return (
     <>
       <figure className="absolute left-0 top-1/2 w-[60cqw] -translate-y-1/2">
@@ -367,7 +366,7 @@ function DemoSlide({ project, upNext }: { project: Project; upNext: string }) {
         <p style={{ ...displayL, fontSize: `${fitName(project.name, 30)}cqw` }}>{project.name}</p>
         <p className={`mt-[1.6cqw] text-pretty ${type.body}`}>{project.tagline}</p>
       </div>
-      <p className={`absolute bottom-[2.4cqw] right-[4cqw] ${type.label}`}>Up next: {upNext}</p>
+      {upNext && <p className={`absolute bottom-[2.4cqw] right-[4cqw] ${type.label}`}>Up next: {upNext}</p>}
     </>
   );
 }
