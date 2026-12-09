@@ -30,8 +30,8 @@ export default function SuccessMessage({ amount, onReset }: SuccessMessageProps)
       </div>
 
       <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <Link href="/#prizes" className={primaryButton}>
-          See the prizes
+        <Link href="/#winners" className={primaryButton}>
+          See the winners
         </Link>
         <button type="button" onClick={onReset} className={secondaryButton}>
           Donate again

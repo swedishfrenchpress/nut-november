@@ -10,6 +10,11 @@ export interface Project {
   tagline: string;
   /** Where to find it, printed under the picture. */
   site: string;
+  /** The name the builder chose to show on their submission. Never contact details. */
+  builder: string;
+  /** Public links only: the code, and a live deploy when there is one. */
+  code: string;
+  live?: string;
   /** A screenshot or photo in public/ceremony; no image falls back to a card. */
   image?: string;
   /** "contain" for pictures that can't lose their edges (slides, diagrams). */
@@ -21,30 +26,44 @@ export const projects = {
     name: "Beepos",
     tagline: "The cash register from the future",
     site: "beepos.sbd.design",
+    builder: "Stephen DeLorme",
+    code: "https://github.com/sbddesign/beepos",
+    live: "https://beepos.sbd.design/about",
     image: "/ceremony/beepos-about.jpg",
   },
   bellota: {
     name: "Bellota",
     tagline: "A Cashu wallet where your sats are acorns",
     site: "bellotacashu.vercel.app",
+    builder: "negr0",
+    code: "https://github.com/Negr087/bellota",
+    live: "https://bellotacashu.vercel.app",
     image: "/ceremony/bellota.jpg",
   },
   giveswipe: {
     name: "GiveSwipe",
     tagline: "Swipe right to give a nickel to charity",
     site: "giveswipe.cartercole.net",
+    builder: "Carter Cole",
+    code: "https://github.com/CarterCole/giveswipe",
+    live: "https://giveswipe.cartercole.net",
     image: "/ceremony/giveswipe.jpg",
   },
   nutpad: {
     name: "Nutpad",
     tagline: "A Cashu-native meme token launchpad where every token is its own ecash keyset",
     site: "nutpad.fun",
+    builder: "w3dada",
+    code: "https://github.com/wadadawadada/nutpad",
+    live: "https://nutpad.fun",
     image: "/ceremony/nutpad.jpg",
   },
   blindCosigner: {
     name: "Cashu Blind Cosigner",
     tagline: "A mint whose reserve only moves when a co-signer that never sees the payment signs off",
     site: "github.com/mvuk/cashu-blind-cosigner",
+    builder: "Matthew Vuk",
+    code: "https://github.com/mvuk/cashu-blind-cosigner",
     image: "/ceremony/blind-cosigner.jpg",
     fit: "contain",
   },
@@ -52,25 +71,38 @@ export const projects = {
     name: "NutCheck.org",
     tagline: "Tests every Cashu mint and grades whether it follows the rules",
     site: "nutcheck.org",
+    builder: "Rademenez",
+    code: "https://github.com/rademenezbtc/nutcheck",
+    live: "https://nutcheck.org",
     image: "/ceremony/nutcheck-hero.jpg",
   },
   hashu: {
     name: "Hashu",
     tagline: "Buy bitcoin mining hashrate as ecash, redeem it whenever you like",
     site: "mint.hashu.io",
+    builder: "asherp",
+    code: "https://github.com/asherp/hashu",
+    live: "https://mint.hashu.io",
     image: "/ceremony/hashu-hero.jpg",
   },
   cashuCard: {
     name: "Cashu Card",
     tagline: "Ecash on a tap-to-pay card that works offline",
     site: "cashucard.org",
+    builder: "Dread",
+    code: "https://github.com/cashucard/cashucard",
+    live: "https://cashucard.org",
     image: "/ceremony/cashucard.jpg",
   },
   hardwareOneLab: {
     name: "Hardware One Lab",
     tagline: "Ecash locked to a hardware wallet, spent with a button press",
     site: "github.com/Codepocketdev/hardware-one-lab",
+    builder: "Martin Arts",
+    code: "https://github.com/Codepocketdev/hardware-one-lab",
+    live: "https://hardware-one-lab.vercel.app/cashu.html",
     image: "/ceremony/hardware-one-lab.jpg",
+    fit: "contain",
   },
 } satisfies Record<string, Project>;
 
@@ -128,6 +160,9 @@ export const funFacts: { hook: string; story: string }[] = [
  */
 export const community = { donors: 32, sats: 1_315_043 };
 
+/** OpenCash's 400,000, Nodesignal's 400,000 and the community's donations. */
+export const FINAL_POOL = 400_000 + 400_000 + community.sats;
+
 /** Who won what. Announced from the smallest packet up to the Golden Nut. */
 export const winners: { prize: PrizeKey; project: Project; sats: number }[] = [
   { prize: "fresh", project: projects.giveswipe, sats: 313_008 },
@@ -164,6 +199,9 @@ export const value4valueTrack: {
     name: "Nutcast",
     tagline: "A web podcast player that streams Cashu sats per minute and sends boosts",
     site: "mmajjd926-netizen.github.io/nutcast",
+    builder: "mmajjd926-netizen",
+    code: "https://github.com/mmajjd926-netizen/nutcast",
+    live: "https://mmajjd926-netizen.github.io/nutcast/",
     image: "/ceremony/nutcast.jpg",
   },
 };

@@ -12,6 +12,7 @@ import LoadingText from "./LoadingText";
 import { PacketShadow, PoolAmount, primaryButton, textLink } from "./PacketPage";
 import { DonationData } from "../context/DonationsContext";
 import { DATES_LABEL, usePhase } from "../lib/hackathon";
+import { FINAL_POOL } from "../ceremony/slides";
 
 const display: CSSProperties = { fontFamily: "var(--font-sauce-tm)", letterSpacing: "0.05em" };
 const wordmarkSize =
@@ -41,7 +42,7 @@ export default function Hero() {
       : phase?.kind === "live"
         ? `${phase.daysLeft} ${phase.daysLeft === 1 ? "day" : "days"} left to submit`
         : phase?.kind === "over"
-          ? "Submissions are closed"
+          ? "Winners announced December 8"
           : null;
   const submissionsOpen = phase !== null && phase.kind !== "over";
 
@@ -111,23 +112,27 @@ export default function Hero() {
                 </div>
               </div>
 
-              <p className="mx-auto mt-7 max-w-[30ch] text-xl sm:text-2xl font-medium text-bark text-balance">
-                A month-long hackathon for Cashu builders
+              <p className={`mx-auto mt-7 text-bark text-balance ${submissionsOpen ? "max-w-[30ch] text-xl font-medium sm:text-2xl" : "max-w-[24ch] text-2xl font-bold sm:text-4xl"}`}>
+                {submissionsOpen ? "A month-long hackathon for Cashu builders" : "That’s a wrap on Nut November 2026"}
               </p>
 
               {/* The prize pool, printed on the packet */}
               <div className="mt-9">
-                <DonationData fallback={<PoolAmount>sats in prizes</PoolAmount>}>
-                  {({ total }) => <PoolAmount sats={total}>sats in prizes</PoolAmount>}
-                </DonationData>
+                {!submissionsOpen ? (
+                  <PoolAmount sats={FINAL_POOL}>sats paid to the winners</PoolAmount>
+                ) : (
+                  <DonationData fallback={<PoolAmount>sats in prizes</PoolAmount>}>
+                    {({ total }) => <PoolAmount sats={total}>sats in prizes</PoolAmount>}
+                  </DonationData>
+                )}
               </div>
 
               <div className="mt-10 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-8">
-                <Link href={submissionsOpen ? "/form" : "#prizes"} className={primaryButton}>
-                  {submissionsOpen ? "Submit your project" : "See the prizes"}
+                <Link href={submissionsOpen ? "/form" : "#winners"} className={primaryButton}>
+                  {submissionsOpen ? "Submit your project" : "See the winners"}
                 </Link>
-                <a href={submissionsOpen ? "#prizes" : "#participate"} className={textLink}>
-                  {submissionsOpen ? "See the prizes" : "How it works"}
+                <a href={submissionsOpen ? "#winners" : "#recap"} className={textLink}>
+                  {submissionsOpen ? "See the winners" : "November in numbers"}
                 </a>
               </div>
             </div>

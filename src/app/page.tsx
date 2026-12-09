@@ -1,9 +1,8 @@
 import Hero from "./components/Hero";
 import About from "./components/About";
-import Prizes from "./components/Prizes";
-import HowToParticipate from "./components/HowToParticipate";
-import FAQ from "./components/FAQ";
+import Winners from "./components/Winners";
 import Sponsors from "./components/Sponsors";
+import Recap from "./components/Recap";
 import Footer from "./components/Footer";
 
 export default function Home() {
@@ -12,10 +11,9 @@ export default function Home() {
       <main id="main">
         <Hero />
         <About />
-        <Prizes />
-        <HowToParticipate />
-        <FAQ />
+        <Winners />
         <Sponsors />
+        <Recap />
       </main>
       <Footer />
     </>
