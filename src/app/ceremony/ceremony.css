@@ -1,0 +1,136 @@
+/* Ceremony slideshow: slide fades, reveals, drumroll and confetti.
+   Motion is sized for a screen share, which often runs at 5 to 15 frames a
+   second through heavy compression: big, slow moves survive, jitter doesn't. */
+
+/* Next's dev badge would sit on the shared stage when presenting from
+   `next dev`; it only exists in development. */
+nextjs-portal {
+  display: none !important;
+}
+
+/* Text face: Whyte Inktrap, read from the presenter's installed fonts.
+   The files stay out of this public repo (redistributing them would break
+   the licence); anywhere they aren't installed, Archivo takes over. */
+@font-face {
+  font-family: "Ceremony Text";
+  src: local("WhyteInktrap-Medium"), local("Whyte Inktrap Medium");
+  font-weight: 500;
+}
+@font-face {
+  font-family: "Ceremony Text";
+  src: local("WhyteInktrap-Bold"), local("Whyte Inktrap Bold");
+  font-weight: 700;
+}
+@font-face {
+  font-family: "Ceremony Text";
+  src: local("WhyteInktrap-Heavy"), local("Whyte Inktrap Heavy");
+  font-weight: 800;
+}
+
+.ceremony-text {
+  font-family: "Ceremony Text", var(--font-archivo), system-ui, sans-serif;
+}
+
+/* Ordinary slides just fade in. Motion is saved for the reveals, so when
+   something moves, it means a winner is landing. No blur: blurring the foil
+   words breaks the blend layers inside them, and blur turns to mush over a
+   screen share. */
+.ceremony-fade {
+  animation: ceremony-fade 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* A reveal: the winner's picture settles into the space under the prize,
+   and the name lands a beat later. */
+.ceremony-reveal-picture {
+  animation: ceremony-settle 500ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.ceremony-reveal-name {
+  animation: ceremony-land 420ms cubic-bezier(0.23, 1, 0.32, 1) 250ms both;
+}
+
+@keyframes ceremony-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes ceremony-land {
+  from {
+    opacity: 0;
+    transform: translateY(1.2cqw);
+  }
+}
+
+/* Drumroll: a slow, large pulse instead of a shake */
+.ceremony-drumroll {
+  display: inline-block;
+  transform-origin: left center;
+  animation: ceremony-pulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes ceremony-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+.ceremony-dots span {
+  animation: ceremony-dot 1.2s ease-in-out infinite;
+  opacity: 0.2;
+}
+.ceremony-dots span:nth-child(2) { animation-delay: 0.2s; }
+.ceremony-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes ceremony-dot {
+  0%, 100% { opacity: 0.2; }
+  40% { opacity: 1; }
+}
+
+/* Each piece bursts out from the middle of the packet, then falls. */
+.ceremony-confetti {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  opacity: 0;
+  animation-name: ceremony-confetti;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes ceremony-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--spin) * 0.3)) scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + var(--fall))) rotate(var(--spin)) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the fades that say something changed, drop the movement */
+  .ceremony-reveal-picture,
+  .ceremony-reveal-name {
+    animation: ceremony-fade 200ms ease-out both;
+  }
+  .ceremony-drumroll,
+  .ceremony-dots span {
+    animation: none;
+    opacity: 1;
+  }
+  .ceremony-confetti {
+    display: none;
+  }
+}
+
+@keyframes ceremony-fade {
+  from { opacity: 0; }
+}

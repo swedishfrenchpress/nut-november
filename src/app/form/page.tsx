@@ -11,7 +11,6 @@ import PacketPage, {
   fieldLabel,
   primaryButton,
   secondaryButton,
-  textLink,
 } from "../components/PacketPage";
 import { DEADLINE_LABEL, usePhase } from "../lib/hackathon";
 import { SUBMISSION_LIMITS, validateSubmission, type SubmissionErrors as Errors } from "../../../shared/submissions.ts";
@@ -60,8 +59,8 @@ function Closed({ children }: { children: ReactNode }) {
     <div className="flex flex-col items-center gap-8 text-center">
       <p className="max-w-[40ch] text-lg text-bark-dark text-balance">{children}</p>
       <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <Link href="/#prizes" className={primaryButton}>
-          See the prizes
+        <Link href="/#winners" className={primaryButton}>
+          See the winners
         </Link>
         <Link href="/donate" className={secondaryButton}>
           Donate sats
@@ -267,9 +266,6 @@ function Page() {
             <button type="submit" disabled={isPending} className={primaryButton}>
               {isPending ? "Sending…" : "Submit project"}
             </button>
-            <Link href="/#faq" className={`${textLink} text-base`}>
-              Questions first?
-            </Link>
           </div>
         </form>
       )}

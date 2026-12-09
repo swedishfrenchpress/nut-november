@@ -43,8 +43,9 @@ export default function PrizeCard({
   prize,
   amount,
 }: {
-  prize: PrizeCardData;
-  amount: number;
+  prize: Omit<PrizeCardData, "key">;
+  /** Left out once the prize is won: the band then just says so. */
+  amount?: number;
 }) {
   const sceneRef = useRef<HTMLDivElement>(null);
   // React ids contain characters that break CSS url(#…) references
@@ -252,8 +253,8 @@ export default function PrizeCard({
   const reveal =
     spot && size.w ? Math.min(1, Math.max(0, (spot.area / (size.w * size.h) - 0.03) / 0.06)) : 0;
 
-  const amountDigits = Math.round(amount).toLocaleString("en-US");
-  const amountLabel = `${amountDigits} sats`;
+  const amountDigits = amount === undefined ? "" : Math.round(amount).toLocaleString("en-US");
+  const amountLabel = amount === undefined ? "Winner" : `${amountDigits} sats`;
   // Shrink the amount for bigger numbers so a 7–8 digit pool still fits the band.
   const tagSize = Math.min(11, 62 / (amountDigits.length * 0.7));
 
@@ -268,10 +269,10 @@ export default function PrizeCard({
       {/* The packet's shadow on the table: blurred copies of the silhouette
           (contact and soft). They stay put while the card tilts above them,
           and aren't filter: drop-shadow, which Safari redraws every frame. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 translate-y-4 opacity-45 blur-[18px]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 translate-y-2 opacity-20 blur-[12px]">
         <div className="h-full w-full bg-bark-dark" style={shapeMask} />
       </div>
-      <div aria-hidden className="pointer-events-none absolute inset-0 translate-y-[3px] opacity-35 blur-[2px]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 translate-y-[2px] opacity-20 blur-[2px]">
         <div className="h-full w-full bg-bark-dark" style={shapeMask} />
       </div>
 
@@ -335,6 +336,11 @@ export default function PrizeCard({
 
             {/* The prize money, printed on a band across the packet */}
             <p className="absolute inset-x-0 top-[34%] flex items-baseline justify-center gap-[2cqw] bg-pumpkin py-[2.6cqw] leading-none text-cream">
+              {amount === undefined ? (
+                <span className="font-extrabold font-stretch-expanded uppercase tracking-[0.04em] text-[11cqw]">
+                  Winner
+                </span>
+              ) : (<>
               <span
                 className="font-extrabold font-stretch-expanded tracking-[-0.01em] tabular-nums"
                 style={{ fontSize: `${tagSize}cqw` }}
@@ -344,6 +350,7 @@ export default function PrizeCard({
               <span className="font-bold font-stretch-condensed uppercase tracking-[0.04em] text-[5cqw]">
                 sats
               </span>
+              </>)}
             </p>
 
             <div className="absolute left-[7%] right-[7%] top-[56%]">

@@ -9,18 +9,19 @@ export default function About() {
             className="text-5xl sm:text-6xl leading-[0.95] text-bark text-balance"
             style={display}
           >
-            Four weeks to build on Cashu
+            Thank you, builders
           </h2>
           <div className="mt-8 max-w-[62ch] space-y-5 text-lg sm:text-xl leading-relaxed text-bark-dark/90">
             <p>
-              Nut November is a community hackathon for Cashu, the open-source
+              Nut November was a community hackathon for Cashu, the open-source
               ecash protocol for Bitcoin. From November 1 to 27, developers,
-              designers and writers build wallets, mints, tools and guides, and
-              the best work wins sats.
+              designers and writers built wallets, mints, tools and guides, and
+              the best work won sats.
             </p>
             <p>
-              Start a project or contribute to one that exists. Code, design and
-              docs all count, and first-timers have a prize of their own.
+              Thank you to everyone who shipped something, whether it won or
+              not. Thank you to OpenCash and Nodesignal for putting up prizes,
+              and to the 32 donors who grew the pool. See you next November.
             </p>
           </div>
         </div>
